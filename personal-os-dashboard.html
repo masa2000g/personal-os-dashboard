@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal OS Dashboard</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: rgba(255,255,255,0.82);
+      --surface-strong: rgba(255,255,255,0.92);
+      --text: #2d2a26;
+      --muted: #756b62;
+      --border: rgba(93, 76, 58, 0.14);
+      --accent: #8b5e3c;
+      --accent-soft: rgba(139, 94, 60, 0.12);
+      --danger: #b65c5c;
+      --shadow: 0 10px 30px rgba(71, 52, 36, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(215, 194, 171, 0.25), transparent 28%),
+        radial-gradient(circle at top right, rgba(191, 162, 132, 0.18), transparent 24%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+
+    .hero-card {
+      flex: 1;
+      background: linear-gradient(135deg, rgba(255,255,255,0.94), rgba(250,246,240,0.82));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.05;
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 64ch;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(139, 94, 60, 0.18);
+    }
+
+    button.secondary {
+      background: var(--surface-strong);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .meta {
+      min-width: 280px;
+      max-width: 320px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 24px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      background: rgba(255,255,255,0.66);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .metric .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric .value {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.3fr 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(10px);
+      min-height: 220px;
+    }
+
+    .panel h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+
+    .panel .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .item {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.72);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .item .title {
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .item .summary,
+    .item .body {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill.danger {
+      background: rgba(182, 92, 92, 0.12);
+      color: var(--danger);
+    }
+
+    .message-role {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .message-meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 18px 0;
+      line-height: 1.7;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status {
+      margin-top: 12px;
+      min-height: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1080px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        flex-direction: column;
+      }
+
+      .meta {
+        max-width: none;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="eyebrow">Kaede Personal OS</div>
+        <h1>いま何に意識を向けるか、<br />すぐ見える場所。</h1>
+        <p>
+          task・conversation・memory を一枚で見渡すための、最小の personal OS ダッシュボードです。
+          まずは読み取り専用で、いまの状態を落ち着いて把握できることを優先しています。
+        </p>
+        <div class="actions">
+          <button id="refreshButton">更新する</button>
+          <button class="secondary" id="loadSampleButton">サンプル表示</button>
+        </div>
+        <div class="status" id="statusText">読み込み待ちです。</div>
+      </div>
+      <aside class="meta">
+        <div class="eyebrow">Overview</div>
+        <div style="font-weight: 800; font-size: 18px;">今日の見取り図</div>
+        <div class="meta-grid">
+          <div class="metric">
+            <div class="label">Open Tasks</div>
+            <div class="value" id="taskCount">-</div>
+          </div>
+          <div class="metric">
+            <div class="label">Messages</div>
+            <div class="value" id="messageCount">-</div>
+          </div>
+          <div class="metric">
+            <div class="label">Memory</div>
+            <div class="value" id="memoryCount">-</div>
+          </div>
+          <div class="metric">
+            <div class="label">Last Sync</div>
+            <div class="value" id="syncTime" style="font-size: 16px;">-</div>
+          </div>
+        </div>
+        <div class="footer-note">
+          データは <code>scripts/export_dashboard_data.mjs</code> の JSON を想定しています。
+        </div>
+      </aside>
+    </section>
+
+    <section class="grid">
+      <section class="panel">
+        <h2>Attention</h2>
+        <div class="sub">期限が近い task と、いま開いているもの。</div>
+        <div class="list" id="taskList"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Conversation</h2>
+        <div class="sub">いまの会話の流れをざっと思い出せるように。</div>
+        <div class="list" id="messageList"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Memory</h2>
+        <div class="sub">残しておきたい文脈や決定。</div>
+        <div class="list" id="memoryList"></div>
+      </section>
+    </section>
+  </div>
+
+  <script>
+    const sampleData = {
+      generatedAt: new Date().toISOString(),
+      attention: {
+        openTaskCount: 3,
+        openTasks: [
+          {
+            title: '世界情勢レポートの live fetch を直す',
+            summary: 'GitHub Pages 版まで通す',
+            priority: 1,
+            due_at: '2026-04-08T12:00:00+09:00',
+            status: 'open'
+          },
+          {
+            title: 'personal OS auto-ingest を OpenClaw 本体へ配線',
+            summary: 'inbound / outbound 自動保存',
+            priority: 2,
+            due_at: '2026-04-09T18:00:00+09:00',
+            status: 'open'
+          },
+          {
+            title: '高齢者AI自動インタビューの調査',
+            summary: 'まず30分だけ切る',
+            priority: 2,
+            due_at: null,
+            status: 'todo'
+          }
+        ]
+      },
+      conversation: {
+        info: { title: 'Kaede direct chat' },
+        messages: [
+          {
+            role: 'user',
+            sender_label: 'Masa Take',
+            body: '楓の思うままに進めて。',
+            happened_at: new Date().toISOString()
+          },
+          {
+            role: 'assistant',
+            sender_label: 'Kaede',
+            body: '了解です。最小だけど気持ちよく見えるダッシュボードを先に作ります。',
+            happened_at: new Date().toISOString()
+          }
+        ]
+      },
+      memory: {
+        count: 2,
+        items: [
+          {
+            title: 'runtime 側 auto-ingest が次のボトルネック',
+            summary: 'personal OS 側の準備はほぼ完了、残りは本体配線',
+            metadata: { memoryType: 'project_context' }
+          },
+          {
+            title: '見た目は calm / lightweight を優先',
+            summary: 'read-only first で daily orientation を重視',
+            metadata: { memoryType: 'preference' }
+          }
+        ]
+      }
+    };
+
+    const taskList = document.getElementById('taskList');
+    const messageList = document.getElementById('messageList');
+    const memoryList = document.getElementById('memoryList');
+    const taskCount = document.getElementById('taskCount');
+    const messageCount = document.getElementById('messageCount');
+    const memoryCount = document.getElementById('memoryCount');
+    const syncTime = document.getElementById('syncTime');
+    const statusText = document.getElementById('statusText');
+
+    function formatDate(value) {
+      if (!value) return '期限なし';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return new Intl.DateTimeFormat('ja-JP', {
+        month: 'numeric',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(date);
+    }
+
+    function clearNode(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function renderEmpty(node, text) {
+      const el = document.createElement('div');
+      el.className = 'empty';
+      el.textContent = text;
+      node.appendChild(el);
+    }
+
+    function renderTasks(tasks) {
+      clearNode(taskList);
+      if (!tasks?.length) {
+        renderEmpty(taskList, 'いま attention に出す task はありません。');
+        return;
+      }
+
+      tasks.forEach(task => {
+        const item = document.createElement('article');
+        item.className = 'item';
+        item.innerHTML = `
+          <div class="title">${task.title}</div>
+          <div class="summary">${task.summary || 'summary なし'}</div>
+          <div class="row">
+            <span class="pill ${task.priority === 1 ? 'danger' : ''}">priority ${task.priority ?? '-'}</span>
+            <span class="pill">${task.status || 'open'}</span>
+            <span class="pill">${formatDate(task.due_at)}</span>
+          </div>
+        `;
+        taskList.appendChild(item);
+      });
+    }
+
+    function renderMessages(messages) {
+      clearNode(messageList);
+      if (!messages?.length) {
+        renderEmpty(messageList, 'まだ会話ログはありません。');
+        return;
+      }
+
+      messages.forEach(message => {
+        const item = document.createElement('article');
+        item.className = 'item';
+        item.innerHTML = `
+          <div class="message-role">${message.role}</div>
+          <div class="message-meta">${message.sender_label || 'unknown'} ・ ${formatDate(message.happened_at)}</div>
+          <div class="body">${message.body}</div>
+        `;
+        messageList.appendChild(item);
+      });
+    }
+
+    function renderMemory(items) {
+      clearNode(memoryList);
+      if (!items?.length) {
+        renderEmpty(memoryList, 'まだ memory はありません。');
+        return;
+      }
+
+      items.forEach(memory => {
+        const item = document.createElement('article');
+        item.className = 'item';
+        item.innerHTML = `
+          <div class="title">${memory.title}</div>
+          <div class="summary">${memory.summary || memory.body || 'summary なし'}</div>
+          <div class="row">
+            <span class="pill">${memory.metadata?.memoryType || 'memory'}</span>
+          </div>
+        `;
+        memoryList.appendChild(item);
+      });
+    }
+
+    function renderDashboard(data) {
+      taskCount.textContent = data.attention?.openTaskCount ?? data.attention?.openTasks?.length ?? 0;
+      messageCount.textContent = data.conversation?.messages?.length ?? 0;
+      memoryCount.textContent = data.memory?.count ?? data.memory?.items?.length ?? 0;
+      syncTime.textContent = formatDate(data.generatedAt);
+
+      renderTasks(data.attention?.openTasks || []);
+      renderMessages(data.conversation?.messages || []);
+      renderMemory(data.memory?.items || []);
+    }
+
+    async function loadDashboard() {
+      statusText.textContent = '最新データを読み込み中です…';
+      try {
+        const response = await fetch('./dashboard-data.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        renderDashboard(data);
+        statusText.textContent = '最新の dashboard-data.json を表示しています。';
+      } catch (error) {
+        renderDashboard(sampleData);
+        statusText.textContent = 'live データを読めなかったのでサンプル表示に切り替えました。';
+      }
+    }
+
+    document.getElementById('refreshButton').addEventListener('click', loadDashboard);
+    document.getElementById('loadSampleButton').addEventListener('click', () => {
+      statusText.textContent = 'サンプルデータを表示しています。';
+      renderDashboard(sampleData);
+    });
+
+    loadDashboard();
+  </script>
+</body>
+</html>

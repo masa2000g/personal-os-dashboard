@@ -1,0 +1,33 @@
+{
+  "name": "kaede-personal-os",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "db:smoke": "node --env-file=.env scripts/supabase_smoke_test.mjs",
+    "db:roundtrip": "node --env-file=.env scripts/supabase_roundtrip_test.mjs",
+    "db:verify": "npm run db:smoke && npm run db:roundtrip",
+    "capture:add": "node --env-file=.env scripts/add_capture.mjs",
+    "task:create": "node --env-file=.env scripts/create_task.mjs",
+    "task:create-from-message": "node --env-file=.env scripts/create_task_from_message.mjs",
+    "relation:link": "node --env-file=.env scripts/link_entities.mjs",
+    "tasks:due": "node --env-file=.env scripts/list_due_tasks.mjs",
+    "conversation:store": "node --env-file=.env scripts/store_message.mjs",
+    "conversation:store-assistant": "node --env-file=.env scripts/store_assistant_message.mjs",
+    "conversation:store-openclaw": "node --env-file=.env scripts/store_openclaw_message.mjs",
+    "message:link-entity": "node --env-file=.env scripts/link_message_to_entity.mjs",
+    "conversation:get": "node --env-file=.env scripts/get_conversation_context.mjs",
+    "message:get": "node --env-file=.env scripts/get_message_by_external_id.mjs",
+    "memory:promote": "node --env-file=.env scripts/promote_memory.mjs",
+    "memory:list": "node --env-file=.env scripts/list_memory.mjs",
+    "review:weekly": "node --env-file=.env scripts/generate_weekly_review.mjs",
+    "review:weekly-store": "node --env-file=.env scripts/store_weekly_review.mjs",
+    "calendar:mark-candidate": "node --env-file=.env scripts/mark_calendar_candidate.mjs",
+    "dashboard:export": "node --env-file=.env scripts/export_dashboard_data.mjs",
+    "dashboard:build-static": "node --env-file=.env scripts/build_dashboard_static.mjs",
+    "mvp:run": "node --env-file=.env scripts/run_mvp_flow.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.8"
+  }
+}
